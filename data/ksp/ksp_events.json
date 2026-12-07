@@ -1,0 +1,74 @@
+[
+ {
+  "event": "start",
+  "t_s": 27.7,
+  "altitude_surface_m": 93917.1,
+  "altitude_asl_m": 93917.1,
+  "speed_ms": 2686.575,
+  "vertical_speed_ms": -1078.642,
+  "horizontal_speed_ms": 2460.532,
+  "mass_kg": 30503.0,
+  "density_kgm3": 3.272913454566151e-05,
+  "throttle": 0.0
+ },
+ {
+  "event": "burn_end",
+  "t_s": 27.75,
+  "altitude_surface_m": 93819.3,
+  "altitude_asl_m": 93830.8,
+  "speed_ms": 2686.581,
+  "vertical_speed_ms": -1076.229,
+  "horizontal_speed_ms": 2461.594,
+  "mass_kg": 30503.0,
+  "density_kgm3": 4.330842784838751e-05,
+  "throttle": 0.0
+ },
+ {
+  "event": "engine_sep",
+  "t_s": 28.97,
+  "altitude_surface_m": 89749.8,
+  "altitude_asl_m": 90136.5,
+  "speed_ms": 2678.118,
+  "vertical_speed_ms": -1018.909,
+  "horizontal_speed_ms": 2476.72,
+  "mass_kg": 29842.0,
+  "density_kgm3": 0.000439773837570101,
+  "throttle": 0.0
+ },
+ {
+  "event": "probe_sep",
+  "t_s": 30.96,
+  "altitude_surface_m": 80786.4,
+  "altitude_asl_m": 83085.8,
+  "speed_ms": 2575.806,
+  "vertical_speed_ms": -870.069,
+  "horizontal_speed_ms": 2424.409,
+  "mass_kg": 654.49,
+  "density_kgm3": 0.0009005446336232126,
+  "throttle": 0.0
+ },
+ {
+  "event": "chute_auto",
+  "t_s": 315.73,
+  "altitude_surface_m": 2497.6,
+  "altitude_asl_m": 7041.1,
+  "speed_ms": 17.959,
+  "vertical_speed_ms": -13.475,
+  "horizontal_speed_ms": 11.872,
+  "mass_kg": 646.79,
+  "density_kgm3": 2.2985775470733643,
+  "throttle": 0.0
+ },
+ {
+  "event": "landing",
+  "t_s": 733.79,
+  "altitude_surface_m": 0.3,
+  "altitude_asl_m": 4535.5,
+  "speed_ms": 0.465,
+  "vertical_speed_ms": -0.447,
+  "horizontal_speed_ms": 0.13,
+  "mass_kg": 646.79,
+  "density_kgm3": 2.992828130722046,
+  "throttle": 0.0
+ }
+]
