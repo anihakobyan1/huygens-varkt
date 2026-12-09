@@ -1,22 +1,20 @@
-# compare_ksp.py — сравнение математической модели с полётом в KSP (Tekto)
-#
-# Вход:  data/ksp/theoretical_ksp.csv  (ksp_model.py)
-#        data/ksp/ksp_game_time.csv    (ksp_model.py: запись KSP в игровом времени)
-# Выход: data/ksp/comparison_ksp.png и числа для п. 3.5 отчёта
-#
-# Погрешности (формулы 9 и 10 отчёта), V — полная скорость:
-#     δ(t) = |V_модель(t) − V_KSP(t)| / |V_модель(t)| · 100 %
-#     RMSE = √( среднее( (h_модель − h_KSP)² ) )
+# compare_ksp.py — сравнение модели с полётом в KSP (Tekto)
+# Вход:  data/ksp/theoretical_ksp.csv, data/ksp/ksp_game_time.csv
+# Выход: data/figures/comparison_ksp.png и числа для п. 3.5 отчёта
+#     δ(t) = |V_модель − V_KSP| / |V_модель| · 100 %     (9)
+#     RMSE = √( среднее( (h_модель − h_KSP)² ) )          (10)
+import os
+
 import numpy as np
 import matplotlib.pyplot as plt
 
-# ---------- Шаг 1. Читаем ----------
+# ---------- Шаг 1. Чтение ----------
 model = np.loadtxt("data/ksp/theoretical_ksp.csv", delimiter=",", skiprows=1)
 t_m, h_m, V_m, stage_m = model[:, 0], model[:, 1], model[:, 4], model[:, 5]
 ksp = np.loadtxt("data/ksp/ksp_game_time.csv", delimiter=",", skiprows=1)
 t_k, h_k, V_k, stage_k = ksp[:, 0], ksp[:, 1], ksp[:, 4], ksp[:, 5]
 
-# ---------- Шаг 2. Модель — в те же моменты, что запись KSP ----------
+# ---------- Шаг 2. Модель в те же моменты, что запись KSP ----------
 common = t_k <= t_m[-1]
 t = t_k[common]
 h_real, V_real = h_k[common], V_k[common]
@@ -24,15 +22,13 @@ h_model = np.interp(t, t_m, h_m)
 V_model = np.interp(t, t_m, V_m)
 
 # ---------- Шаг 3. Погрешности ----------
-delta = np.abs(V_model - V_real) / np.abs(V_model) * 100       # формула (9), %
-rmse_h = np.sqrt(np.mean((h_model - h_real) ** 2))             # формула (10), м
+delta = np.abs(V_model - V_real) / np.abs(V_model) * 100
+rmse_h = np.sqrt(np.mean((h_model - h_real) ** 2))
 rmse_V = np.sqrt(np.mean((V_model - V_real) ** 2))
 
-# моменты смены этапов
 switch_m = [t_m[np.argmax(stage_m == n)] for n in (2, 3)]
 switch_k = [t_k[np.argmax(stage_k == n)] for n in (2, 3)]
-# участок между полным раскрытием купола в модели и в KSP (+30 с на наполнение купола в игре):
-# здесь один аппарат уже под куполом, а другой ещё нет, и скорости отличаются в разы
+# участок, где полностью раскрыт купол только у одного из двух (+30 с на наполнение купола в игре)
 gap_from, gap_to = min(switch_m[1], switch_k[1]), max(switch_m[1], switch_k[1]) + 30
 gap = (t >= gap_from) & (t <= gap_to)
 
@@ -63,15 +59,16 @@ ax2.set_ylabel("Скорость, м/с")
 ax2.legend()
 
 ax3.plot(t / 60, delta, color="tab:blue")
-ax3.set_ylim(0, 30)                 # пик при разном моменте раскрытия купола выше — обрезаем
+ax3.set_ylim(0, 30)
 ax3.set_ylabel("Погрешность δ, %")
 ax3.set_xlabel("Время от отделения зонда, мин (игровое)")
 
 for ax in (ax1, ax2, ax3):
     for x in switch_k:
-        ax.axvline(x / 60, color="gray", linewidth=0.8)     # смена этапов в KSP
+        ax.axvline(x / 60, color="gray", linewidth=0.8)
     ax.grid(True)
 
 plt.tight_layout()
-plt.savefig("data/ksp/comparison_ksp.png", dpi=150)
-print("\nГрафик: data/ksp/comparison_ksp.png")
+os.makedirs("data/figures", exist_ok=True)
+plt.savefig("data/figures/comparison_ksp.png", dpi=150)
+print("\nГрафик: data/figures/comparison_ksp.png")

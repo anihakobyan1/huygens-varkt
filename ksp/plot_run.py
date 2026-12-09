@@ -1,13 +1,14 @@
 """
 plot_run.py: графики прогона автопилота «Гюйгенс» на Tekto.
 
-Запуск из папки ksptekto:
-  py plot_run.py data\\runs\\run_20261207_062012
-  py plot_run.py data\\runs\\run_20261207_062012 --show     (открыть окна с графиками)
+Запуск (из любой папки, в том числе кнопкой Run в VS Code):
+  python ksp/plot_run.py                      данные из data/ksp, графики в data/figures
+  python ksp/plot_run.py --show               то же и открыть окна с графиками
+  python ksp/plot_run.py папка_прогона        другой прогон, графики в папка_прогона/figures
 
 Нужно в папке прогона: ksp_telemetry.csv.
 Опционально: ksp_events.json (метки событий), ksp_body.json (профиль атмосферы).
-Результат: папка figures\\ внутри прогона (PNG) и summary.txt с ключевыми числами.
+Результат: PNG и summary.txt с ключевыми числами.
 
 Установка один раз: py -m pip install matplotlib
 """
@@ -19,6 +20,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 
 CHUTE_GATE_PA = 0.04 * 101325.0
+
+# папка проекта (на уровень выше ksp/) — чтобы запуск работал из любой папки
+PROJECT = Path(__file__).resolve().parent.parent
+DEFAULT_RUN = PROJECT / "data" / "ksp"
+DEFAULT_OUT = PROJECT / "data" / "figures"
 
 # Плотности из event_thresholds.json (titan_rho), для сравнения на профиле Tekto
 TITAN_RHO_LINES = [
@@ -310,11 +316,16 @@ def write_summary(data, events, body, out_dir):
 
 def main():
     ap = argparse.ArgumentParser(description="Графики прогона автопилота «Гюйгенс»")
-    ap.add_argument("run_dir", help="папка прогона, например data\\runs\\run_20261207_062012")
+    ap.add_argument("run_dir", nargs="?", default=None,
+                    help="папка прогона (по умолчанию data/ksp)")
     ap.add_argument("--show", action="store_true", help="показать окна с графиками")
     args = ap.parse_args()
 
-    run = Path(args.run_dir)
+    if args.run_dir is None:
+        run, out_dir = DEFAULT_RUN, DEFAULT_OUT
+    else:
+        run = Path(args.run_dir)
+        out_dir = run / "figures"
     tel_path = run / "ksp_telemetry.csv"
     if not tel_path.exists():
         raise SystemExit(f"нет {tel_path}: прогон не дошёл до спуска зонда")
@@ -324,8 +335,7 @@ def main():
     events = aligned_events(raw_events)
     body = read_body(run / "ksp_body.json")
 
-    out_dir = run / "figures"
-    out_dir.mkdir(exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
 
     plot_time(data, events, out_dir)
     plot_speed_altitude(data, out_dir)

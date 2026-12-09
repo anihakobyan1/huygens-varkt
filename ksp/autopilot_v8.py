@@ -296,15 +296,15 @@ def run(sc, vessel, st, eff_alt):
     if abs(f0.mean_altitude - PROBE_SEP_ALT_M) > START_ALT_TOLERANCE_M:
         print(f"[ВНИМАНИЕ] старт на {f0.mean_altitude / 1000:.1f} км, а ожидалось около 200 км. "
               "Проверь Set epoch to now и Mean anomaly. Профиль полёта будет другим.")
-    st["events"].append(snapshot("start", time.time() - t0, f0, vessel))
+    st["events"].append(snapshot("start", sc.ut - t0, f0, vessel))
 
     if f0.mean_altitude >= PROBE_SEP_ALT_M:
         burn_if_slow(sc, vessel, body)
-    st["events"].append(snapshot("burn_end", time.time() - t0, vessel.flight(frame), vessel))
+    st["events"].append(snapshot("burn_end", sc.ut - t0, vessel.flight(frame), vessel))
 
     trigger_ag(vessel, AG_ENGINE_SEP, "отстрел ступени двигателей")
     time.sleep(1.0)
-    st["events"].append(snapshot("engine_sep", time.time() - t0, vessel.flight(frame), vessel))
+    st["events"].append(snapshot("engine_sep", sc.ut - t0, vessel.flight(frame), vessel))
     vessel.control.sas = True
     vessel.control.sas_mode = sc.SASMode.retrograde
 
@@ -324,7 +324,7 @@ def run(sc, vessel, st, eff_alt):
     sc.active_vessel = vessel
     time.sleep(0.3)
     print(f"[инфо] активный аппарат: зонд, масса {vessel.mass:.0f} кг")
-    st["events"].append(snapshot("probe_sep", time.time() - t0, vessel.flight(frame), vessel))
+    st["events"].append(snapshot("probe_sep", sc.ut - t0, vessel.flight(frame), vessel))
 
     chutes = list(vessel.parts.parachutes)
     check_parachutes(chutes, eff_alt, "после отстрела")
@@ -336,7 +336,7 @@ def run(sc, vessel, st, eff_alt):
     last_density_surf = None
     landed_at = None
     last_chute_state = None
-    t_desc0 = time.time()
+    t_desc0 = sc.ut                     # игровое время (не зависит от ускорения игры)
     next_log = 0.0
     next_console = 0.0
 
@@ -349,7 +349,7 @@ def run(sc, vessel, st, eff_alt):
             "chute_state",
         ])
         while True:
-            now = time.time()
+            now = sc.ut
             t = now - t_desc0
             st["t"] = t
             flight = vessel.flight(frame)
@@ -485,7 +485,7 @@ def main():
     run_dir.mkdir(parents=True, exist_ok=True)
     st = {
         "events": [], "density": [], "run_ok": False, "t": 0.0,
-        "chute_auto": False, "body": None, "t0": time.time(),
+        "chute_auto": False, "body": None, "t0": sc.ut,
         "run_dir": run_dir, "telemetry_path": run_dir / "ksp_telemetry.csv",
     }
     try:

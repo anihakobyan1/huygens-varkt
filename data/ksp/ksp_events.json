@@ -1,7 +1,7 @@
 [
  {
   "event": "start",
-  "t_s": 27.7,
+  "t_s": 110.8,
   "altitude_surface_m": 93917.1,
   "altitude_asl_m": 93917.1,
   "speed_ms": 2686.575,
@@ -13,7 +13,7 @@
  },
  {
   "event": "burn_end",
-  "t_s": 27.75,
+  "t_s": 111.0,
   "altitude_surface_m": 93819.3,
   "altitude_asl_m": 93830.8,
   "speed_ms": 2686.581,
@@ -25,7 +25,7 @@
  },
  {
   "event": "engine_sep",
-  "t_s": 28.97,
+  "t_s": 115.88,
   "altitude_surface_m": 89749.8,
   "altitude_asl_m": 90136.5,
   "speed_ms": 2678.118,
@@ -37,7 +37,7 @@
  },
  {
   "event": "probe_sep",
-  "t_s": 30.96,
+  "t_s": 123.84,
   "altitude_surface_m": 80786.4,
   "altitude_asl_m": 83085.8,
   "speed_ms": 2575.806,
@@ -49,7 +49,7 @@
  },
  {
   "event": "chute_auto",
-  "t_s": 315.73,
+  "t_s": 1262.92,
   "altitude_surface_m": 2497.6,
   "altitude_asl_m": 7041.1,
   "speed_ms": 17.959,
@@ -61,7 +61,7 @@
  },
  {
   "event": "landing",
-  "t_s": 733.79,
+  "t_s": 2935.16,
   "altitude_surface_m": 0.3,
   "altitude_asl_m": 4535.5,
   "speed_ms": 0.465,
