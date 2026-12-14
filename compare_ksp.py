@@ -1,7 +1,7 @@
 # compare_ksp.py — сравнение модели с полётом в KSP (Tekto)
 # Вход:  data/ksp/theoretical_ksp.csv, data/ksp/ksp_game_time.csv
 # Выход: data/figures/comparison_ksp.png и числа для п. 3.5 отчёта
-#     δ(t) = |V_модель − V_KSP| / |V_модель| · 100 %     (9)
+#     δ(t) = |V_модель − V_KSP| / |V_KSP| · 100 %     (9)
 #     RMSE = √( среднее( (h_модель − h_KSP)² ) )          (10)
 import os
 
@@ -22,7 +22,7 @@ h_model = np.interp(t, t_m, h_m)
 V_model = np.interp(t, t_m, V_m)
 
 # ---------- Шаг 3. Погрешности ----------
-delta = np.abs(V_model - V_real) / np.abs(V_model) * 100
+delta = np.abs(V_model - V_real) / np.abs(V_real) * 100
 rmse_h = np.sqrt(np.mean((h_model - h_real) ** 2))
 rmse_V = np.sqrt(np.mean((V_model - V_real) ** 2))
 
@@ -47,19 +47,19 @@ print(f"   без участка несовпадения момента рас�
 # ---------- Шаг 4. Графики ----------
 fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(9, 10), sharex=True)
 
-ax1.plot(t_k / 60, h_k / 1000, color="tab:orange", linewidth=4, alpha=0.5, label="KSP (Tekto)")
-ax1.plot(t_m / 60, h_m / 1000, color="tab:blue", label="Модель")
+ax1.plot(t_k / 60, h_k / 1000, color="tab:orange", linewidth=1.5, label="KSP (Tekto)")
+ax1.plot(t_m / 60, h_m / 1000, color="tab:blue", linewidth=1, label="Модель")
 ax1.set_ylabel("Высота над уровнем моря, км")
 ax1.legend()
 
-ax2.plot(t_k / 60, V_k, color="tab:orange", linewidth=4, alpha=0.5, label="KSP (Tekto)")
-ax2.plot(t_m / 60, V_m, color="tab:blue", label="Модель")
+ax2.plot(t_k / 60, V_k, color="tab:orange", linewidth=1.5, label="KSP (Tekto)")
+ax2.plot(t_m / 60, V_m, color="tab:blue", linewidth=1, label="Модель")
 ax2.set_yscale("log")
 ax2.set_ylabel("Скорость, м/с")
 ax2.legend()
 
 ax3.plot(t / 60, delta, color="tab:blue")
-ax3.set_ylim(0, 30)
+ax3.set_ylim(0, 100)
 ax3.set_ylabel("Погрешность δ, %")
 ax3.set_xlabel("Время от отделения зонда, мин (игровое)")
 

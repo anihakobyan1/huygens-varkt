@@ -63,9 +63,11 @@ b = np.interp(tg, t, vt)
 r = R + np.interp(tg, t, h)
 aero_r = np.gradient(a, tg) + GM / r ** 2 - b ** 2 / r
 aero_t = np.gradient(b, tg) + a * b / r
+
 speed = np.hypot(a, b)
 D = -(aero_r * a + aero_t * b) / speed
 L = (aero_r * b - aero_t * a) / speed
+
 semi = chute[np.searchsorted(t, tg)] == "semi_deployed"
 K_semi = round(float(np.median(L[semi] / D[semi])), 2)
 K_stage = [0.0, K_semi, 0.0]

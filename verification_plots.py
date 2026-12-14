@@ -1,7 +1,7 @@
 # verification_plots.py — сравнение модели с реальным спуском «Гюйгенса»
 # Вход:  data/theoretical_trajectory.csv, data/real_trajectory.csv
 # Выход: data/figures/comparison_titan.png и числа для отчёта
-#     δ(t) = |v_модель − v_миссия| / |v_модель| · 100 %     (9)
+#     δ(t) = |v_модель − v_миссия| / |v_миссия| · 100 %     (9)
 #     RMSE = √( среднее( (y_модель − y_миссия)² ) )          (10)
 import os
 
@@ -23,7 +23,7 @@ y_model = np.interp(t, t_m, y_m)
 v_model = np.interp(t, t_m, v_m)
 
 # ---------- Шаг 3. Погрешности ----------
-delta = np.abs(v_model - v_real) / np.abs(v_model) * 100
+delta = np.abs(v_model - v_real) / np.abs(v_real) * 100
 rmse_y = np.sqrt(np.mean((y_model - y_real) ** 2))
 rmse_v = np.sqrt(np.mean((v_model - v_real) ** 2))
 
@@ -47,19 +47,19 @@ print(f"δ по скорости: медиана {np.median(delta):.1f} %, ср�
 # ---------- Шаг 5. Графики ----------
 fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(9, 10), sharex=True)
 
-ax1.plot(t_r / 60, y_r / 1000, color="tab:orange", linewidth=4, alpha=0.5, label="Миссия (HASI)")
-ax1.plot(t_m / 60, y_m / 1000, color="tab:blue", label="Модель")
+ax1.plot(t_r / 60, y_r / 1000, color="tab:orange", linewidth=1.5, label="Миссия (HASI)")
+ax1.plot(t_m / 60, y_m / 1000, color="tab:blue", linewidth=1, label="Модель")
 ax1.set_ylabel("Высота, км")
 ax1.legend()
 
-ax2.plot(t_r / 60, -v_r, color="tab:orange", linewidth=4, alpha=0.5, label="Миссия (HASI)")
-ax2.plot(t_m / 60, -v_m, color="tab:blue", label="Модель")
+ax2.plot(t_r / 60, -v_r, color="tab:orange", linewidth=1.5, label="Миссия (HASI)")
+ax2.plot(t_m / 60, -v_m, color="tab:blue", linewidth=1, label="Модель")
 ax2.set_yscale("log")
 ax2.set_ylabel("Скорость снижения, м/с")
 ax2.legend()
 
 ax3.plot(t / 60, delta, color="tab:blue")
-ax3.set_ylim(0, 30)
+ax3.set_ylim(0, 100)
 ax3.set_ylabel("Погрешность δ, %")
 ax3.set_xlabel("Время от раскрытия основного купола, мин")
 

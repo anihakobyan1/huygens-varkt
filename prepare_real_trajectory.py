@@ -25,9 +25,14 @@ h_before = np.interp(t_grid - step, t, h)
 v_grid = (h_after - h_before) / (2 * step)
 
 # ---------- Шаг 5. Убираем дыры в данных, первые 7 с и последние 50 м ----------
-after = np.clip(np.searchsorted(t, t_grid), 1, len(t) - 1)
-gap = t[after] - t[after - 1]
-good = (gap < 10) & (h_grid > 50) & (t_grid >= step)
+def gap_at(times):
+    after = np.clip(np.searchsorted(t, times), 1, len(t) - 1)
+    return t[after] - t[after - 1]
+
+
+# дыры проверяем в самой точке и в точках t − 7 и t + 7, по которым считается скорость
+good = (gap_at(t_grid) < 10) & (gap_at(t_grid - step) < 10) & (gap_at(t_grid + step) < 10) \
+       & (h_grid > 50) & (t_grid >= step)
 t_grid, h_grid, v_grid = t_grid[good], h_grid[good], v_grid[good]
 print(f"Убрано точек в дырах данных: {np.sum(~good)}")
 

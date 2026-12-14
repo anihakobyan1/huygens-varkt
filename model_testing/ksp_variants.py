@@ -51,8 +51,8 @@ variants = [("полная модель (как в ksp_model.py)",       True,  
             ("без сопротивления и без гориз. скорости",  False, False, False, "tab:red")]
 
 fig, ax = plt.subplots(2, 1, figsize=(10, 9), sharex=True)
-ax[0].plot(km.t / 60, km.h / 1000, color="tab:orange", linewidth=6, alpha=0.5, label="KSP (запись полёта)")
-ax[1].plot(km.t / 60, km.V, color="tab:orange", linewidth=6, alpha=0.5, label="KSP (запись полёта)")
+ax[0].plot(km.t / 60, km.h / 1000, color="tab:orange", linewidth=1.5, label="KSP (запись полёта)")
+ax[1].plot(km.t / 60, km.V, color="tab:orange", linewidth=1.5, label="KSP (запись полёта)")
 
 print(f"\n{'вариант':42s} {'посадка, с':>10s} {'ошибка':>8s} {'медиана δ':>10s}")
 print(f"{'KSP':42s} {km.t[-1]:10.0f}")
@@ -60,7 +60,7 @@ for name, drag_on, horizontal_on, lift_on, color in variants:
     T, H, S = simulate(drag_on, horizontal_on, lift_on)
     both = km.t <= T[-1]
     v_model = np.interp(km.t[both], T, S)
-    delta = np.abs(v_model - km.V[both]) / v_model * 100
+    delta = np.abs(v_model - km.V[both]) / km.V[both] * 100
     err = abs(T[-1] - km.t[-1]) / km.t[-1] * 100
     print(f"{name:42s} {T[-1]:10.0f} {err:7.1f}% {np.median(delta):9.1f}%")
     ax[0].plot(T / 60, H / 1000, color=color, label=name)
