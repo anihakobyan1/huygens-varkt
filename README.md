@@ -11,17 +11,17 @@ Outer Planets Mod — игровом аналоге Титана. Автопил
  
 | Файл | Что делает |
 |---|---|
-| `prepare_titan_density.py` | таблица плотности Титана из измерений прибора HASI |
-| `prepare_real_trajectory.py` | настоящая траектория спуска (время, высота, скорость) из измерений HASI |
+| `prepare_titan_density.py` | таблица плотности Титана из измерений прибора HASI (+ точка 160 км) |
 | `descent_model.py` | модель спуска на Титан (solve_ivp, RK45, события смены этапов) → `data/theoretical_trajectory.csv` |
 | `accuracy_check.py` | проверка точности численного решения (шаг 1 / 0,5 с / эталон) |
-| `verification_plots.py` | модель против миссии: график `data/figures/comparison_titan.png`, δ(t), RMSE |
+| `verification_plots.py` | читает высоту и скорость HASI, модель против миссии: график `data/figures/comparison_titan.png`, δ(t), RMSE, таблица 4 |
 | `ksp/autopilot_v8.py` | автопилот kRPC (Джамаль): вход в атмосферу Tekto, отделение зонда, телеметрия |
 | `ksp/plot_run.py` | графики прогона KSP (Джамаль): `python ksp/plot_run.py` → `data/figures/` |
 | `ksp/лог.txt` | журнал прогона 07.12.2026 (вывод автопилота) |
 | `ksp/data/reference_tekto_profile.json` | профиль атмосферы Tekto, нужен автопилоту при запуске |
 | `ksp_model.py` | модель спуска по параметрам из телеметрии KSP (плоское движение, подъёмная сила) |
 | `compare_ksp.py` | модель против KSP: график `data/figures/comparison_ksp.png`, δ(t), RMSE |
+| `model_testing/*.py` | проверки (запускать из корня проекта): шаг скорости, слои плотности, пропуски, верх 120 км |
 | `model_testing/ksp_variants.py` | модель KSP без подъёмной силы / горизонтальной скорости / сопротивления: `data/figures/ksp_variants.png` |
  
 Данные: `data/` — файлы HASI и результаты по Титану; `data/ksp/` — запись прогона KSP от 07.12.2026 и результаты модели KSP; `data/figures/` — все графики (PNG) и `summary.txt` прогона.
@@ -40,28 +40,26 @@ Python 3.10 или новее:
 ## Порядок запуска
  
     python prepare_titan_density.py
-    python prepare_real_trajectory.py
     python descent_model.py
     python accuracy_check.py
     python verification_plots.py
     python ksp_model.py
     python compare_ksp.py
  
-Модель против KSP: время спуска 2755 с против 2811 с (2,0 %), медиана δ 2,6 %, RMSE по высоте 485 м.
+Модель против KSP: время спуска 2755 с против 2811 с (2,0 %), медиана δ 2,5 %, RMSE по высоте 485 м.
  
 ## Модель и сравнение с миссией (программист)
  
     python prepare_titan_density.py
-    python prepare_real_trajectory.py
     python descent_model.py
     python verification_plots.py
  
 | | Модель | Миссия |
 |---|---|---|
-| Отстрел щита | 33,1 с | 32,5 с |
+| Отстрел щита | 33,2 с | 32,5 с |
 | Смена купола | 15,8 мин | 15,0 мин |
 | Время спуска | 151,6 мин | 147,9 мин |
-| Скорость посадки | 4,50 м/с | ≈4,6 м/с |
+| Скорость посадки | 4,50 м/с | 4,5 м/с |
  
 ## Высота раскрытия купола в KSP
  
@@ -96,4 +94,3 @@ Python 3.10 или новее:
 Автопилот записывал время по часам компьютера при ускорении игры ×4 (множитель подтверждён отношением
 dh/dt к вертикальной скорости из игры: 4,00); время в записи пересчитано в игровое, в автопилоте
 запись исправлена на игровое время `sc.ut`.
- 
